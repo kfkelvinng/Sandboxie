@@ -22,6 +22,9 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - MiscHelpers.dll was split into CoreHelpers.dll and GuiHelpers.dll, and the code shared by both products was moved out of QSbieAPI.dll into QBoxAPI.dll
 - cross-boundary handle-duplication broker (API_DUPLICATE_OBJECT) is now disabled by default 
   - it has no known use in normal operation and widens the sandbox boundary; a box that needs it must set 'AllowCrossBoundaryHandleDuplication=y', and blocked attempts are logged as SBIE2340 (naming the program) so it can be allowed for a specific peer via OpenIpcPath=$:ProcessName.exe or AllowUnnamedSectionDuplication=y
+- stricter checks for `BreakoutProcess` and `BreakoutFolder`
+  - a program only breaks out when its path is given in canonical form (no `.` or `..` components, forward slashes, trailing dots or spaces, or `\\?\`-style prefixes), otherwise it starts in the sandbox as usual
+  - `BreakoutFolder` now also requires the program to be outside the sandbox, as `BreakoutProcess` already did; programs on network shares no longer break out through `BreakoutFolder`
 - improved INI syntax highlighting and added an option to hide INI tooltips while following documentation
 
 ### Fixed

@@ -499,6 +499,44 @@ MSG_HEADER *ProcessServer::OpenDeviceMap(MSG_HEADER *msg)
 
 
 //---------------------------------------------------------------------------
+// IsCanonicalBreakoutPath
+//---------------------------------------------------------------------------
+
+
+static bool IsCanonicalBreakoutPath(const WCHAR *path)
+{
+    //
+    // the breakout rules are matched against the path as the sandboxed
+    // caller wrote it, so a path like C:\Folder\..\Sandbox\...\evil.exe
+    // could match BreakoutFolder=C:\Folder\* while naming a file outside
+    // that folder.  only consider a path that is already in its canonical
+    // form, i.e. one that GetFullPathName returns unchanged: this rejects
+    // . and .. components, forward slashes, trailing dots and spaces,
+    // and relative or drive relative paths.  \\?\, \\.\ and \??\ paths
+    // are rejected up front, as GetFullPathName does not normalize them
+    //
+
+    if (path[0] == L'\\' && (path[1] == L'\\' || path[1] == L'?')
+            && (path[2] == L'?' || path[2] == L'.'))
+        return false;
+
+    DWORD len = GetFullPathNameW(path, 0, NULL, NULL);
+    if (len == 0)
+        return false;
+
+    WCHAR *full = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, len * sizeof(WCHAR));
+    if (! full)
+        return false;
+
+    DWORD ret = GetFullPathNameW(path, len, full, NULL);
+    bool ok = (ret != 0 && ret < len && _wcsicmp(full, path) == 0);
+
+    HeapFree(GetProcessHeap(), 0, full);
+    return ok;
+}
+
+
+//---------------------------------------------------------------------------
 // RunSandboxedHandler
 //---------------------------------------------------------------------------
 
@@ -600,12 +638,14 @@ MSG_HEADER *ProcessServer::RunSandboxedHandler(MSG_HEADER *msg)
 
                         //
                         // check if the process/directory is configured for breakout
-                        // if its a BreakoutProcess we must also test if the path is not in the sandbox itself
+                        // the path must be canonical, so the rules see the file that will be started,
+                        // and for both rule types the file must not be in the sandbox itself
                         //
 
-                        if ((SbieDll_CheckStringInList(lpProgram + 1, boxname, L"BreakoutProcess")
-                            && IsHostPath((HANDLE)(ULONG_PTR)CallerPid, lpApplicationName))
-                            || SbieDll_CheckPatternInList(lpApplicationName, (ULONG)(lpProgram - lpApplicationName), boxname, L"BreakoutFolder")) {
+                        if (IsCanonicalBreakoutPath(lpApplicationName)
+                            && (SbieDll_CheckStringInList(lpProgram + 1, boxname, L"BreakoutProcess")
+                                || SbieDll_CheckPatternInList(lpApplicationName, (ULONG)(lpProgram - lpApplicationName), boxname, L"BreakoutFolder"))
+                            && IsHostPath((HANDLE)(ULONG_PTR)CallerPid, lpApplicationName)) {
 
                             //
                             // this is a breakout process, it is allowed to leave the sandbox
