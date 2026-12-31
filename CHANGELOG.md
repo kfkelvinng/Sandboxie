@@ -22,6 +22,9 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - MiscHelpers.dll was split into CoreHelpers.dll and GuiHelpers.dll, and the code shared by both products was moved out of QSbieAPI.dll into QBoxAPI.dll
 - cross-boundary handle-duplication broker (API_DUPLICATE_OBJECT) is now disabled by default 
   - it has no known use in normal operation and widens the sandbox boundary; a box that needs it must set 'AllowCrossBoundaryHandleDuplication=y', and blocked attempts are logged as SBIE2340 (naming the program) so it can be allowed for a specific peer via OpenIpcPath=$:ProcessName.exe or AllowUnnamedSectionDuplication=y
+- hardened print spooler access from the sandbox
+  - the spooler message filter now also blocks AddPrinterDriver, AddPrinterConnection and AddPrinterEx
+  - the `\Device\NamedPipe\spoolss` named pipe is no longer open by default, local printing uses the spooler's ALPC port and is not affected; 'OpenPrintSpooler=y' opens the pipe again
 - improved INI syntax highlighting and added an option to hide INI tooltips while following documentation
 
 ### Fixed

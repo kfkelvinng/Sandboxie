@@ -590,7 +590,6 @@ _FX BOOLEAN File_InitPaths(PROCESS *proc,
         //
         // printer
         //
-        L"\\Device\\NamedPipe\\spoolss",
         L"\\Device\\NamedPipe\\spooler*",
         L"%DefaultSpoolDirectory%\\*",
         L"%DefaultSpoolDirectory2%\\*",
@@ -772,6 +771,21 @@ _FX BOOLEAN File_InitPaths(PROCESS *proc,
         }
     }
 #endif
+
+    //
+    // the spooler named pipe serves the same RPC interface as the spooler
+    // ALPC port, but its traffic is not seen by the message filter in
+    // ipc_spl.c, so it is only opened along with OpenPrintSpooler=y,
+    // which also turns that filter off.  local printing does not need
+    // it, winspool.drv uses the ALPC port, see core/dll/rpcrt.c
+    //
+
+    if (ok && Conf_Get_Boolean(proc->box->name, L"OpenPrintSpooler", 0, FALSE)
+           && !Conf_Get_Boolean(proc->box->name, L"ClosePrintSpooler", 0, FALSE)) {
+
+        ok = Process_AddPath(
+            proc, open_file_paths, NULL, TRUE, L"\\Device\\NamedPipe\\spoolss", FALSE);
+    }
 
     if (! ok) {
         Log_MsgP1(MSG_INIT_PATHS, _OpenPipe, proc->pid);
