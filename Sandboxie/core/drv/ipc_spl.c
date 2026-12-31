@@ -191,7 +191,7 @@ _FX BOOLEAN Ipc_Filter_Spooler_Msg(PROCESS* proc, UCHAR uMsg)
     case 0x06:		//DeletePrinter
     //case 0x07:	//SetPrinter
     //case 0x08:	//GetPrinter
-    
+    case 0x09:		//AddPrinterDriver
     //case 0x0A:	//EnumPrinterDrivers
     //case 0x0B:	//CallDrvDocumentEventThunk
     //case 0x0C:	//GetPrinterDriverDirectory
@@ -225,7 +225,7 @@ _FX BOOLEAN Ipc_Filter_Spooler_Msg(PROCESS* proc, UCHAR uMsg)
     case 0x28:		//CreatePrinterIC
     case 0x29:		//PlayGdiScriptOnPrinterIC
     case 0x2A:		//DeletePrinterIC
-    
+    case 0x2B:		//AddPrinterConnection
     //case 0x2C:	//DeletePrinterConnection
     
     case 0x2E:		//AddMonitor
@@ -246,7 +246,7 @@ _FX BOOLEAN Ipc_Filter_Spooler_Msg(PROCESS* proc, UCHAR uMsg)
 
     //case 0x40: 	//ResetPrinter
 
-
+    case 0x46: 	    //AddPrinterEx
     case 0x47: 	    //SetPort
     //case 0x48: 	//EnumPrinterData
     case 0x49: 	    //DeletePrinterData
